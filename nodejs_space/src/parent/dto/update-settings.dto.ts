@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, IsString, Length } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Length } from 'class-validator';
 
 export class UpdateSettingsDto {
   @ApiPropertyOptional({ example: 30, enum: [15, 30, 45, 60] })
@@ -13,4 +13,9 @@ export class UpdateSettingsDto {
   @Length(4, 4)
   @IsOptional()
   pin?: string;
+
+  @ApiPropertyOptional({ example: true, description: 'Enable or disable daily time limit' })
+  @IsBoolean()
+  @IsOptional()
+  timeLimitEnabled?: boolean;
 }

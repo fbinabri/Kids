@@ -31,12 +31,14 @@ export class SessionsService {
       where: { userId },
     });
     const limitMinutes = parentSettings?.dailyLimitMinutes ?? 30;
+    const timeLimitEnabled = parentSettings?.timeLimitEnabled ?? true;
 
-    this.logger.log(`Heartbeat for kid ${kid.name}: ${sessionLog.totalMinutes}/${limitMinutes} min`);
+    this.logger.log(`Heartbeat for kid ${kid.name}: ${sessionLog.totalMinutes}/${limitMinutes} min (limit ${timeLimitEnabled ? 'on' : 'off'})`);
     return {
       totalMinutesToday: sessionLog.totalMinutes,
       limitMinutes,
-      isLimitReached: sessionLog.totalMinutes >= limitMinutes,
+      timeLimitEnabled,
+      isLimitReached: timeLimitEnabled ? sessionLog.totalMinutes >= limitMinutes : false,
     };
   }
 
@@ -52,12 +54,14 @@ export class SessionsService {
       where: { userId },
     });
     const limitMinutes = parentSettings?.dailyLimitMinutes ?? 30;
+    const timeLimitEnabled = parentSettings?.timeLimitEnabled ?? true;
     const totalMinutesToday = sessionLog?.totalMinutes ?? 0;
 
     return {
       totalMinutesToday,
       limitMinutes,
-      isLimitReached: totalMinutesToday >= limitMinutes,
+      timeLimitEnabled,
+      isLimitReached: timeLimitEnabled ? totalMinutesToday >= limitMinutes : false,
     };
   }
 }

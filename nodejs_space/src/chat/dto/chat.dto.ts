@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class ChatDto {
   @ApiProperty({ description: 'Kid profile ID' })
@@ -15,4 +15,14 @@ export class ChatDto {
   @IsUUID()
   @IsOptional()
   conversationId?: string;
+
+  @ApiPropertyOptional({ description: 'Enable web search for this query', default: false })
+  @IsBoolean()
+  @IsOptional()
+  webSearch?: boolean;
+
+  @ApiPropertyOptional({ description: 'Language for the response (en or ar)', default: 'en' })
+  @IsString()
+  @IsOptional()
+  language?: string;
 }

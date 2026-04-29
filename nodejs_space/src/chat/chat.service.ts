@@ -45,7 +45,16 @@ export class ChatService {
       take: 20,
     });
 
-    const systemPrompt = `You are BuddyBot, a friendly and fun educational companion for a ${kid.age}-year-old child named ${kid.name}. Use simple language appropriate for their age. Be encouraging, educational, and fun. Never include scary, violent, or inappropriate content. Keep responses concise (2-4 sentences). If asked about animals, colors, numbers, science, etc., provide fun educational facts.`;
+    const lang = dto.language === 'ar' ? 'ar' : 'en';
+    const langInstruction = lang === 'ar'
+      ? 'IMPORTANT: Respond ONLY in Arabic language. Use simple Arabic appropriate for a child.'
+      : '';
+
+    const webSearchInstruction = dto.webSearch
+      ? 'The user wants you to search the web for information. Provide up-to-date, factual, kid-friendly information as if you searched the internet. Include interesting details and fun facts.'
+      : '';
+
+    const systemPrompt = `You are My Melody, a friendly and fun educational companion for a ${kid.age}-year-old child named ${kid.name}. You are a cute bunny character who loves to help kids learn. Use simple language appropriate for their age. Be encouraging, educational, and fun. Never include scary, violent, or inappropriate content. Keep responses concise (2-4 sentences). If asked about animals, colors, numbers, science, etc., provide fun educational facts. ${webSearchInstruction} ${langInstruction}`.trim();
 
     const llmMessages = [
       { role: 'system', content: systemPrompt },
@@ -57,7 +66,7 @@ export class ChatService {
       ...llmMessages,
       {
         role: 'system',
-        content: 'Respond in JSON format with two fields: "reply" (your response to the child) and "topic" (a 2-4 word summary of what the child asked about, e.g. "Dinosaurs", "Planet Mars"). Respond with raw JSON only.',
+        content: `Respond in JSON format with two fields: "reply" (your response to the child${lang === 'ar' ? ' in Arabic' : ''}) and "topic" (a 2-4 word summary of what the child asked about${lang === 'ar' ? ' in Arabic' : ''}, e.g. "Dinosaurs", "Planet Mars"). Respond with raw JSON only.`,
       },
     ];
 

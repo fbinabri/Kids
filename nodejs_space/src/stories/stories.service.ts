@@ -17,11 +17,16 @@ export class StoriesService {
   async generate(userId: string, dto: GenerateStoryDto) {
     const kid = await this.kidProfilesService.verifyOwnership(userId, dto.kidProfileId);
 
-    const systemPrompt = `You are BuddyBot, a storyteller for a ${kid.age}-year-old child named ${kid.name}. Create a short, fun, educational story (150-250 words) about ${dto.topic}. Use simple vocabulary appropriate for their age. The story should be positive, imaginative, and have a gentle moral lesson. Never include scary or violent content. Include a clear beginning, middle, and end. Start with a fun title on the first line.`;
+    const lang = dto.language === 'ar' ? 'ar' : 'en';
+    const langInstruction = lang === 'ar'
+      ? 'IMPORTANT: Write the ENTIRE story in Arabic language, including the title. Use simple Arabic appropriate for a child.'
+      : '';
+
+    const systemPrompt = `You are My Melody, a storyteller for a ${kid.age}-year-old child named ${kid.name}. Create a short, fun, educational story (150-250 words) about ${dto.topic}. Use simple vocabulary appropriate for their age. The story should be positive, imaginative, and have a gentle moral lesson. Never include scary or violent content. Include a clear beginning, middle, and end. Start with a fun title on the first line. ${langInstruction}`.trim();
 
     const rawResponse = await this.llmService.chatCompletion([
       { role: 'system', content: systemPrompt },
-      { role: 'user', content: `Please create a fun story about ${dto.topic} for me!` },
+      { role: 'user', content: lang === 'ar' ? `من فضلك اكتب لي قصة ممتعة عن ${dto.topic}!` : `Please create a fun story about ${dto.topic} for me!` },
     ]);
 
     // Parse title from first line

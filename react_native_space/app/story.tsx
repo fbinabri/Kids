@@ -7,6 +7,7 @@ import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { useAuth } from '../src/context/AuthContext';
+import { useLanguage } from '../src/i18n/LanguageContext';
 import { generateStory } from '../src/services/api';
 import { useHeartbeat } from '../src/hooks/useHeartbeat';
 import { GradientBackground } from '../src/components/GradientBackground';
@@ -17,21 +18,22 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface Topic {
   id: string;
-  label: string;
+  labelKey: string;
   emoji: string;
   colors: readonly [string, string];
 }
 
 const TOPICS: Topic[] = [
-  { id: 'animals', label: 'Animals', emoji: '🦁', colors: GRADIENTS.animals },
-  { id: 'space', label: 'Space', emoji: '🚀', colors: GRADIENTS.space },
-  { id: 'adventure', label: 'Adventure', emoji: '⚔️', colors: GRADIENTS.adventure },
-  { id: 'fairy-tales', label: 'Fairy Tales', emoji: '🧚', colors: GRADIENTS.fairyTales },
+  { id: 'animals', labelKey: 'animals', emoji: '\ud83e\udd81', colors: GRADIENTS.animals },
+  { id: 'space', labelKey: 'space', emoji: '\ud83d\ude80', colors: GRADIENTS.space },
+  { id: 'adventure', labelKey: 'adventure', emoji: '\u2694\ufe0f', colors: GRADIENTS.adventure },
+  { id: 'fairy-tales', labelKey: 'fairyTales', emoji: '\ud83e\uddda', colors: GRADIENTS.fairyTales },
 ];
 
 export default function StoryScreen() {
   const router = useRouter();
   const { kidProfile } = useAuth();
+  const { t, language, isRTL } = useLanguage();
   const [phase, setPhase] = useState<'select' | 'loading' | 'reading'>('select');
   const [story, setStory] = useState<{ title: string; content: string } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -44,26 +46,25 @@ export default function StoryScreen() {
     setPhase('loading');
     setError('');
     try {
-      const res = await generateStory(kidProfile.id, topicId);
+      const res = await generateStory(kidProfile.id, topicId, language);
       const data = res?.data;
       setStory({ title: data?.title ?? 'A Story', content: data?.content ?? '' });
       setPhase('reading');
-      // Auto-play TTS
       const fullText = `${data?.title ?? ''}. ${data?.content ?? ''}`;
       setIsPlaying(true);
       Speech.speak(fullText, {
-        language: 'en-US',
+        language: language === 'ar' ? 'ar-SA' : 'en-US',
         rate: 0.85,
         onDone: () => setIsPlaying(false),
         onError: () => setIsPlaying(false),
         onStopped: () => setIsPlaying(false),
       });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Failed to generate story';
+      const msg = e instanceof Error ? e.message : t('failedStory');
       setError(msg);
       setPhase('select');
     }
-  }, [kidProfile?.id]);
+  }, [kidProfile?.id, language, t]);
 
   const togglePlayPause = () => {
     if (isPlaying) {
@@ -72,7 +73,7 @@ export default function StoryScreen() {
     } else if (story) {
       setIsPlaying(true);
       Speech.speak(`${story?.title ?? ''}. ${story?.content ?? ''}`, {
-        language: 'en-US',
+        language: language === 'ar' ? 'ar-SA' : 'en-US',
         rate: 0.85,
         onDone: () => setIsPlaying(false),
         onError: () => setIsPlaying(false),
@@ -97,11 +98,11 @@ export default function StoryScreen() {
         onPress={() => handleTopicSelect(topic.id)}
         onPressIn={() => { scale.value = withSpring(0.95); }}
         onPressOut={() => { scale.value = withSpring(1); }}
-        accessibilityLabel={topic.label}
+        accessibilityLabel={t(topic.labelKey)}
       >
         <LinearGradient colors={[...topic.colors]} style={styles.topicGradient}>
           <Text style={styles.topicEmoji}>{topic.emoji}</Text>
-          <Text style={styles.topicLabel}>{topic.label}</Text>
+          <Text style={styles.topicLabel}>{t(topic.labelKey)}</Text>
         </LinearGradient>
       </AnimatedPressable>
     );
@@ -110,20 +111,19 @@ export default function StoryScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.safe}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => { Speech.stop(); router.back(); }} style={styles.backBtn} accessibilityLabel="Go back">
-            <Ionicons name="arrow-back" size={28} color={COLORS.text} />
+        <View style={[styles.header, isRTL && styles.rowReverse]}>
+          <Pressable onPress={() => { Speech.stop(); router.back(); }} style={styles.backBtn} accessibilityLabel={t('back')}>
+            <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={28} color={COLORS.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>Story Time</Text>
+          <Text style={styles.headerTitle}>{t('storyTimeTitle')}</Text>
           <View style={{ width: 44 }} />
         </View>
 
         {phase === 'select' && (
           <ScrollView contentContainerStyle={styles.selectContainer}>
-            <Mascot size={100} speechBubble="Pick a story topic!" />
+            <Mascot size={100} speechBubble={t('pickStoryTopic')} />
             <View style={styles.topicGrid}>
-              {TOPICS.map((t) => <TopicCard key={t.id} topic={t} />)}
+              {TOPICS.map((tpc) => <TopicCard key={tpc.id} topic={tpc} />)}
             </View>
             {error ? <Text style={styles.error}>{error}</Text> : null}
           </ScrollView>
@@ -131,7 +131,7 @@ export default function StoryScreen() {
 
         {phase === 'loading' && (
           <View style={styles.loadingContainer}>
-            <Mascot size={120} state="thinking" speechBubble="Writing a story for you..." />
+            <Mascot size={120} state="thinking" speechBubble={t('writingStory')} />
             <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 24 }} />
           </View>
         )}
@@ -139,9 +139,9 @@ export default function StoryScreen() {
         {phase === 'reading' && story && (
           <ScrollView contentContainerStyle={styles.storyContainer}>
             <Mascot size={80} state={isPlaying ? 'speaking' : 'idle'} />
-            <Text style={styles.storyTitle}>{story?.title ?? 'A Story'}</Text>
+            <Text style={[styles.storyTitle, isRTL && styles.rtlText]}>{story?.title ?? 'A Story'}</Text>
             <View style={styles.storyCard}>
-              <Text style={styles.storyContent}>{story?.content ?? ''}</Text>
+              <Text style={[styles.storyContent, isRTL && styles.rtlText]}>{story?.content ?? ''}</Text>
             </View>
 
             <View style={styles.controls}>
@@ -150,14 +150,14 @@ export default function StoryScreen() {
               </Pressable>
             </View>
 
-            <Text style={styles.endText}>✨ The End! ✨</Text>
+            <Text style={styles.endText}>{t('theEnd')}</Text>
 
             <View style={styles.endButtons}>
               <Pressable style={[styles.endBtn, { backgroundColor: COLORS.primary }]} onPress={handleNewStory}>
-                <Text style={styles.endBtnText}>📖 Another Story</Text>
+                <Text style={styles.endBtnText}>{t('anotherStory')}</Text>
               </Pressable>
               <Pressable style={[styles.endBtn, { backgroundColor: COLORS.accent }]} onPress={() => { Speech.stop(); router.back(); }}>
-                <Text style={styles.endBtnText}>🏠 Go Home</Text>
+                <Text style={styles.endBtnText}>{t('goHome')}</Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -170,6 +170,7 @@ export default function StoryScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8 },
+  rowReverse: { flexDirection: 'row-reverse' },
   backBtn: { padding: 8 },
   headerTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text },
   selectContainer: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 16, paddingTop: 16 },
@@ -184,6 +185,7 @@ const styles = StyleSheet.create({
   storyTitle: { fontSize: SIZES.heading, fontWeight: '800', color: COLORS.primary, textAlign: 'center', marginTop: 12, marginBottom: 16 },
   storyCard: { backgroundColor: COLORS.white, borderRadius: SIZES.cardRadius, padding: 20, width: '100%', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 6, elevation: 3 },
   storyContent: { fontSize: SIZES.body, color: COLORS.text, lineHeight: 28 },
+  rtlText: { textAlign: 'right', writingDirection: 'rtl' },
   controls: { flexDirection: 'row', marginTop: 24 },
   controlBtn: { width: 64, height: 64, borderRadius: 32, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center', shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5 },
   endText: { fontSize: SIZES.heading, fontWeight: '700', color: COLORS.yellow, marginTop: 24, textAlign: 'center' },

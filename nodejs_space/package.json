@@ -87,6 +87,6 @@
   },
   "packageManager": "yarn@4.13.0",
   "prisma": {
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "tsx --require dotenv/config scripts/safe-seed.ts"
   }
 }

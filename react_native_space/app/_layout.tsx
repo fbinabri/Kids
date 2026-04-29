@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { AuthProvider } from '../src/context/AuthContext';
+import { LanguageProvider } from '../src/i18n/LanguageContext';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -31,6 +32,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <ErrorBoundary>
         <PaperProvider>
+          <LanguageProvider>
           <AuthProvider>
             <StatusBar style="dark" />
             <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
@@ -45,6 +47,7 @@ export default function RootLayout() {
               <Stack.Screen name="parent/dashboard" />
             </Stack>
           </AuthProvider>
+          </LanguageProvider>
         </PaperProvider>
       </ErrorBoundary>
     </GestureHandlerRootView>

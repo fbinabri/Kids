@@ -21,7 +21,7 @@ export class ParentService {
   async getSettings(userId: string) {
     const settings = await this.prisma.parent_settings.findUnique({ where: { userId } });
     if (!settings) throw new NotFoundException('Parent settings not found');
-    return { dailyLimitMinutes: settings.dailyLimitMinutes, pin: settings.pin };
+    return { dailyLimitMinutes: settings.dailyLimitMinutes, pin: settings.pin, timeLimitEnabled: settings.timeLimitEnabled };
   }
 
   async updateSettings(userId: string, dto: UpdateSettingsDto) {
@@ -34,7 +34,7 @@ export class ParentService {
     });
 
     this.logger.log(`Parent settings updated for user ${userId}`);
-    return { dailyLimitMinutes: updated.dailyLimitMinutes, pin: updated.pin };
+    return { dailyLimitMinutes: updated.dailyLimitMinutes, pin: updated.pin, timeLimitEnabled: updated.timeLimitEnabled };
   }
 
   async getRecentTopics(userId: string, kidProfileId: string, limit = 20) {

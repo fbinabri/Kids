@@ -3,6 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Pla
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
+import { useLanguage } from '../../src/i18n/LanguageContext';
 import { GradientBackground } from '../../src/components/GradientBackground';
 import { GradientButton } from '../../src/components/GradientButton';
 import { Mascot } from '../../src/components/Mascot';
@@ -11,12 +12,12 @@ import { COLORS, SIZES } from '../../src/constants/theme';
 export default function LoginScreen() {
   const router = useRouter();
   const { login, isAuthenticated, hasKidProfile } = useAuth();
+  const { t, isRTL } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Reactive navigation after login
   React.useEffect(() => {
     if (isAuthenticated) {
       if (hasKidProfile) {
@@ -29,7 +30,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email?.trim() || !password?.trim()) {
-      setError('Please enter email and password');
+      setError(t('enterEmailPassword'));
       return;
     }
     setError('');
@@ -37,7 +38,7 @@ export default function LoginScreen() {
     try {
       await login(email.trim(), password);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Login failed';
+      const msg = e instanceof Error ? e.message : t('loginFailed');
       setError(msg);
     } finally {
       setLoading(false);
@@ -49,37 +50,39 @@ export default function LoginScreen() {
       <SafeAreaView style={styles.safe}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-            <Mascot size={100} speechBubble="Welcome back!" />
-            <Text style={styles.title}>BuddyBot</Text>
-            <Text style={styles.subtitle}>Sign in to continue</Text>
+            <Mascot size={100} speechBubble={t('welcomeBack')} />
+            <Text style={styles.title}>{t('appName')}</Text>
+            <Text style={[styles.subtitle, isRTL && styles.rtlText]}>{t('signInContinue')}</Text>
 
             <View style={styles.form}>
               <TextInput
-                style={styles.input}
-                placeholder="Email"
+                style={[styles.input, isRTL && styles.rtlText]}
+                placeholder={t('email')}
                 placeholderTextColor={COLORS.subtleText}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                accessibilityLabel="Email input"
+                accessibilityLabel={t('email')}
+                textAlign={isRTL ? 'right' : 'left'}
               />
               <TextInput
-                style={styles.input}
-                placeholder="Password"
+                style={[styles.input, isRTL && styles.rtlText]}
+                placeholder={t('password')}
                 placeholderTextColor={COLORS.subtleText}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
-                accessibilityLabel="Password input"
+                accessibilityLabel={t('password')}
+                textAlign={isRTL ? 'right' : 'left'}
               />
               {error ? <Text style={styles.error}>{error}</Text> : null}
-              <GradientButton title="Sign In" onPress={handleLogin} loading={loading} />
+              <GradientButton title={t('signIn')} onPress={handleLogin} loading={loading} />
             </View>
 
             <Pressable onPress={() => router.push('/auth/signup')} style={styles.link}>
-              <Text style={styles.linkText}>Don't have an account? <Text style={styles.linkBold}>Sign Up</Text></Text>
+              <Text style={[styles.linkText, isRTL && styles.rtlText]}>{t('noAccount')} <Text style={styles.linkBold}>{t('signUp')}</Text></Text>
             </Pressable>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -94,6 +97,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center', padding: SIZES.spacing.lg },
   title: { fontSize: SIZES.display, fontWeight: '800', color: COLORS.primary, textAlign: 'center', marginTop: 16 },
   subtitle: { fontSize: SIZES.body, color: COLORS.subtleText, textAlign: 'center', marginBottom: 32 },
+  rtlText: { textAlign: 'right', writingDirection: 'rtl' },
   form: { gap: 16 },
   input: {
     height: SIZES.inputHeight,

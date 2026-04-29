@@ -25,6 +25,7 @@ model parent_settings {
   userId            String   @unique @db.Uuid
   pin               String   @default("1234")
   dailyLimitMinutes Int      @default(30)
+  timeLimitEnabled  Boolean  @default(true)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
   user              user     @relation(fields: [userId], references: [id], onDelete: Cascade)

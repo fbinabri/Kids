@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class GenerateStoryDto {
   @ApiProperty({ description: 'Kid profile ID' })
@@ -11,4 +11,9 @@ export class GenerateStoryDto {
   @IsNotEmpty()
   @IsIn(['animals', 'space', 'adventure', 'fairy-tales'])
   topic: string;
+
+  @ApiPropertyOptional({ description: 'Language for the story (en or ar)', default: 'en' })
+  @IsString()
+  @IsOptional()
+  language?: string;
 }

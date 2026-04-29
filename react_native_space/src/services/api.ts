@@ -57,8 +57,8 @@ export const updateKidProfile = (id: string, data: { name?: string; age?: number
   api.patch(`/api/kid-profiles/${id}`, data);
 
 // Chat
-export const sendChat = (kidProfileId: string, message: string) =>
-  api.post('/api/chat', { kidProfileId, message });
+export const sendChat = (kidProfileId: string, message: string, options?: { webSearch?: boolean; language?: string }) =>
+  api.post('/api/chat', { kidProfileId, message, webSearch: options?.webSearch ?? false, language: options?.language ?? 'en' });
 
 export const getChatHistory = (kidProfileId: string, conversationId?: string, limit = 50, offset = 0) => {
   const params: Record<string, string | number> = { limit, offset };
@@ -67,8 +67,8 @@ export const getChatHistory = (kidProfileId: string, conversationId?: string, li
 };
 
 // Stories
-export const generateStory = (kidProfileId: string, topic: string) =>
-  api.post('/api/stories/generate', { kidProfileId, topic });
+export const generateStory = (kidProfileId: string, topic: string, language?: string) =>
+  api.post('/api/stories/generate', { kidProfileId, topic, language: language ?? 'en' });
 
 export const getStories = (kidProfileId: string, limit = 20, offset = 0) =>
   api.get(`/api/stories/${kidProfileId}`, { params: { limit, offset } });
@@ -89,7 +89,7 @@ export const verifyPin = (pin: string) =>
 
 export const getParentSettings = () => api.get('/api/parent/settings');
 
-export const updateParentSettings = (data: { dailyLimitMinutes?: number; pin?: string }) =>
+export const updateParentSettings = (data: { dailyLimitMinutes?: number; pin?: string; timeLimitEnabled?: boolean }) =>
   api.patch('/api/parent/settings', data);
 
 export const getRecentTopics = (kidProfileId: string, limit = 20) =>

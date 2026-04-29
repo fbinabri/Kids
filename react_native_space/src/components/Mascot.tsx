@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Text, StyleSheet, View } from 'react-native';
+import { Text, StyleSheet, View, Image, Platform } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, withRepeat, withSequence,
   withTiming, withSpring, Easing,
@@ -12,6 +12,8 @@ interface Props {
   size?: number;
   speechBubble?: string;
 }
+
+const melodyImage = require('../../assets/my-melody.png');
 
 export const Mascot: React.FC<Props> = ({ state = 'idle', size = 120, speechBubble }) => {
   const translateY = useSharedValue(0);
@@ -57,7 +59,8 @@ export const Mascot: React.FC<Props> = ({ state = 'idle', size = 120, speechBubb
     ],
   }));
 
-  const emoji = state === 'sleeping' ? '😴' : state === 'thinking' ? '🤔' : state === 'listening' ? '👂' : state === 'speaking' ? '😄' : '🤖';
+  // State indicator emoji overlay
+  const stateIndicator = state === 'sleeping' ? '💤' : state === 'thinking' ? '💭' : state === 'listening' ? '🎵' : state === 'speaking' ? '🎶' : null;
 
   return (
     <View style={styles.wrapper}>
@@ -68,7 +71,17 @@ export const Mascot: React.FC<Props> = ({ state = 'idle', size = 120, speechBubb
         </View>
       ) : null}
       <Animated.View style={[animStyle, { width: size, height: size, justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={{ fontSize: size * 0.65 }}>{emoji}</Text>
+        <Image
+          source={melodyImage}
+          style={{ width: size * 0.85, height: size * 0.85 }}
+          resizeMode="contain"
+          accessibilityLabel="My Melody mascot"
+        />
+        {stateIndicator ? (
+          <View style={styles.indicator}>
+            <Text style={{ fontSize: size * 0.18 }}>{stateIndicator}</Text>
+          </View>
+        ) : null}
       </Animated.View>
     </View>
   );
@@ -103,5 +116,10 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
     borderTopColor: '#fff',
+  },
+  indicator: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
   },
 });
