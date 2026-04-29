@@ -1,0 +1,94 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/kids_ai_voice_app/nodejs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model user {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique
+  password        String
+  name            String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  parentSettings  parent_settings?
+  kidProfiles     kid_profile[]
+}
+
+model parent_settings {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @db.Uuid
+  pin               String   @default("1234")
+  dailyLimitMinutes Int      @default(30)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model kid_profile {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @db.Uuid
+  name          String
+  age           Int
+  avatar        String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  user          user           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversations conversation[]
+  stories       story[]
+  sessionLogs   session_log[]
+
+  @@index([userId])
+}
+
+model conversation {
+  id           String      @id @default(uuid()) @db.Uuid
+  kidProfileId String      @db.Uuid
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  kidProfile   kid_profile @relation(fields: [kidProfileId], references: [id], onDelete: Cascade)
+  messages     message[]
+
+  @@index([kidProfileId])
+}
+
+model message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  role           String
+  content        String
+  topic          String?
+  createdAt      DateTime     @default(now())
+  conversation   conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model story {
+  id           String      @id @default(uuid()) @db.Uuid
+  kidProfileId String      @db.Uuid
+  title        String
+  content      String
+  topic        String
+  createdAt    DateTime    @default(now())
+  kidProfile   kid_profile @relation(fields: [kidProfileId], references: [id], onDelete: Cascade)
+
+  @@index([kidProfileId, createdAt])
+}
+
+model session_log {
+  id           String      @id @default(uuid()) @db.Uuid
+  kidProfileId String      @db.Uuid
+  date         String
+  totalMinutes Int         @default(0)
+  updatedAt    DateTime    @updatedAt
+  kidProfile   kid_profile @relation(fields: [kidProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([kidProfileId, date])
+  @@index([kidProfileId, date])
+}
